@@ -10,44 +10,95 @@ Aplicar técnicas de **Particionamento em Classes de Equivalência** e **Anális
 
 ## 📊 Funcionalidades Testadas
 
-### Funcionalidade 1: [Nome da Funcionalidade]
+### Funcionalidade 1: Campo de faltas
 
-**Descrição**: _Descreva brevemente o que a funcionalidade faz_
+**Descrição**: O campo guarda as faltas do aluno de acordo com cada bimestre (absences1, absences2, ate o quarto)
 
 **Módulo**: `[nome do módulo]`
-
-**Método/Função Testada**: `[nome do método]`
 
 #### Classes de Equivalência Identificadas
 
 | ID  | Descrição da Partição | Válida/Inválida | Valores de Exemplo |
 |-----|----------------------|-----------------|-------------------|
-| CE1 | [Descrição]          | [Válida/Inválida] | [Exemplos]      |
-| CE2 | [Descrição]          | [Válida/Inválida] | [Exemplos]      |
-| ... | ...                  | ...             | ...               |
+| CE1 | Não aceita valores abaixo do limite         | [Inválida] | -1    |
+| CE1 | Não aceita valores negativos         | [Inválida] | -10   |
+| CE2 | Aceita faltas no limite mínimo, zero          | [Válida] | zero/0      |
+| CE3 | Aceita faltas acima do limite                 | [Válida]            | Um/1             |
+| CE3 | Aceita valores positivos               | [Válida]            | dez/10           |
 
 #### Valores Limite Identificados
 
 | Campo/Limite | Valores Testados | Justificativa |
 |--------------|------------------|---------------|
-| [Campo]      | [valores]        | [Por que esses valores?] |
-| ...          | ...              | ...           |
+| absences1      | -10,-1,0,1,10       | Definido limite como zero, testamos valores acima e abaixo, sendo que acima, os positivos, são os válidos e negativos, abaixo, são inválidos |
+
 
 #### Casos de Teste Implementados
 
 | ID   | Nome do Teste | Critério | Entrada | Saída Esperada | Status |
 |------|---------------|----------|---------|----------------|--------|
-| TC01 | test_xxx      | CE/VL    | [dados] | [resultado]    | ✅/❌   |
-| TC02 | test_yyy      | CE/VL    | [dados] | [resultado]    | ✅/❌   |
-| ...  | ...           | ...      | ...     | ...            | ...    |
+| TC01 | test_absences_valid_zero(self, user)      | CE2    | 0 | Faltas aceitas   | ✅ |
+| TC02 | test_absences_valid_one      | CE3    | 1 | Faltas aceitas   | ✅ |
+| TC03 |  test_absences_valid_positive_value    | CE2    | 10 | Faltas aceitas   | ✅ |
+| TC04 | test_absences_invalid_negative      | CE1    | -1 | ValidationError   | ❌ |
+| TC05 | test_absences_invalid_negative_value      | CE1    | -10 | ValidationError   | ❌ |
 
 ---
 
-### Funcionalidade 2: [Nome da Funcionalidade]
+### Funcionalidade 2: Adicionar aluno 
 
-_Repita a estrutura acima para cada funcionalidade testada_
+**Descrição**: Permite adicionar um aluno, desde que ele exista, a oferta esteja aberta e o aluno já não esteja matriculado.
+
+**Módulo**: `[nome do módulo]`
+
+**Método/Função Testada**: `add_student`
+
+#### Classes de Equivalência Identificadas
+
+| ID  | Descrição da Partição | Válida/Inválida | Valores de Exemplo |
+|-----|----------------------|-----------------|-------------------|
+| CE1 | Oferta aberta e aluno novo        | [Válida] | student, open_offer   |
+| CE2 | Oferta fechada       | [Inválida] | clode_offer   |
+| CE3 | Oferta aberta e aluno já Matriculado         | [Inválida] | student, open_offer     |
+
+
+#### Casos de Teste Implementados
+
+| ID   | Nome do Teste | Critério | Entrada | Saída Esperada | Status |
+|------|---------------|----------|---------|----------------|--------|
+| TC01 | test_add_student_to_open_offer_success    | CE1   | open_offer, user | Matrícula criada | ✅ |
+| TC02 | test_add_student_to_closed_offer_fails     | CE2   | closed_offer, user | ValidationError | ❌ |
+| TC03 |   test_add_duplicate_student_fails    | CE3    | open_offer, user | ValidationError   | ❌ |
+| TC04 | test_add_student_creates_enrollment_with_correct_data      | CE1    | open_offer, user| created_by, updated_by corretos | ✅ |
 
 ---
+
+### Funcionalidade 3: Remover aluno 
+
+**Descrição**: Permite remover um aluno, desde que ele exista, e ele esteja matriculado.
+
+**Módulo**: `[nome do módulo]`
+
+**Método/Função Testada**: `remove_student`
+
+#### Classes de Equivalência Identificadas
+
+| ID  | Descrição da Partição | Válida/Inválida | Valores de Exemplo |
+|-----|----------------------|-----------------|-------------------|
+| CE1 | Matriculado na oferta       | [Válida] | student, open_offer   |
+| CE2 | Nao matriculado      | [Inválida] | student   |
+| CE3 | Com PEI associado     | [Válida] | student, open_offer     |
+
+
+#### Casos de Teste Implementados
+
+| ID   | Nome do Teste | Critério | Entrada | Saída Esperada | Status |
+|------|---------------|----------|---------|----------------|--------|
+| TC01 | test_remove_student_success  | CE1   | open_offer, user | Matrícula deletada | ✅ |
+| TC02 | test_remove_nonexistent_student_fails  | CE2   | open_offer | ValidationError | ❌ |
+| TC03 | test_remove_student_deletes_associated_pei    | CE3    | open_offer, user | Remove enrollment E deleta PEI associado   | ✅ |
+
+
 
 ## 💻 Implementação
 
@@ -118,6 +169,6 @@ _Liste quaisquer bugs ou comportamentos inesperados que vocês encontraram duran
 
 **Assinaturas:**
 
-_Integrante 1:_ ___________________________
+_Integrante 1:_ Karen da Silva Dantas Nobre
 
 _Integrante 2:_ ___________________________

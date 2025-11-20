@@ -54,6 +54,11 @@ pytestmark = pytest.mark.django_db
 # TESTES: Validação de Faltas (absences)
 # ============================================================================
 
+@pytest.fixture()
+def user():
+    """Cria um usuário para usar nos testes."""
+    return UserFactory()
+
 
 class TestEnrollmentAbsencesValidation:
     """
@@ -66,34 +71,68 @@ class TestEnrollmentAbsencesValidation:
     - Documente cada teste
     """
 
-    def test_absences_valid_zero(self):
+    def test_absences_valid_zero(self, user):
         """
         Critério: Análise de Valor Limite (VL)
         Partição: CE2 (Válida - zero)
         Valor: 0 (limite mínimo)
         Resultado Esperado: Faltas aceitas
         """
-        # IMPLEMENTE
+        # Arrange (Preparar)
+        enrollment = EnrollmentFactory.build(
+            absences1=Decimal("0"),
+            created_by=user,
+            updated_by=user,
+        )
 
-    def test_absences_valid_one(self):
+        # Act (Agir)
+        enrollment.full_clean()  # Valida o modelo
+
+        # Assert (Verificar)
+        assert enrollment.absences1 == Decimal("0")
+
+
+    def test_absences_valid_one(self, user):
         """
         Critério: Análise de Valor Limite (VL)
         Partição: CE3 (Válida - positivo)
         Valor: 1 (logo acima do mínimo)
         Resultado Esperado: Faltas aceitas
         """
-        # IMPLEMENTE
+           # Arrange (Preparar)
+        enrollment = EnrollmentFactory.build(
+            absences1=Decimal("1"),
+            created_by=user,
+            updated_by=user,
+        )
 
-    def test_absences_valid_positive_value(self):
+        # Act (Agir)
+        enrollment.full_clean()  # Valida o modelo
+
+        # Assert (Verificar)
+        assert enrollment.absences1 == Decimal("1")
+
+    def test_absences_valid_positive_value(self, user):
         """
         Critério: Classes de Equivalência (CE)
         Partição: CE3 (Válida)
         Valor: 10 (valor positivo)
         Resultado Esperado: Faltas aceitas
         """
-        # IMPLEMENTE
+           # Arrange (Preparar)
+        enrollment = EnrollmentFactory.build(
+            absences1=Decimal("10"),
+            created_by=user,
+            updated_by=user,
+        )
 
-    def test_absences_invalid_negative(self):
+        # Act (Agir)
+        enrollment.full_clean()  # Valida o modelo
+
+        # Assert (Verificar)
+        assert enrollment.absences1 == Decimal("10")
+
+    def test_absences_invalid_negative(self, user):
         """
         Critério: Análise de Valor Limite (VL)
         Partição: CE1 (Inválida - negativo)
@@ -101,15 +140,42 @@ class TestEnrollmentAbsencesValidation:
         Resultado Esperado: ValidationError
         """
         # IMPLEMENTE: Use pytest.raises(ValidationError)
+           # Arrange (Preparar)
+        enrollment = EnrollmentFactory.build(
+            absences1=Decimal("-1"),
+            created_by=user,
+            updated_by=user,
+        )
 
-    def test_absences_invalid_negative_value(self):
+         # Act & Assert
+        with pytest.raises(ValidationError) as exc_info:
+            enrollment.full_clean()
+
+        # Verifica se o erro é realmente do campo absence1
+        assert "absences1" in exc_info.value.message_dict
+
+
+    def test_absences_invalid_negative_value(self, user):
         """
         Critério: Classes de Equivalência (CE)
         Partição: CE1 (Inválida)
         Valor: -10 (valor negativo)
         Resultado Esperado: ValidationError
         """
-        # IMPLEMENTE
+        # Arrange (Preparar)
+        enrollment = EnrollmentFactory.build(
+            absences1=Decimal("-10"),
+            created_by=user,
+            updated_by=user,
+        )
+
+         # Act & Assert
+        with pytest.raises(ValidationError) as exc_info:
+            enrollment.full_clean()
+
+        # Verifica se o erro é realmente do campo absence1
+        assert "absences1" in exc_info.value.message_dict
+
 
 
 # ============================================================================

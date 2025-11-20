@@ -121,9 +121,20 @@ class TestOfferAddStudent:
         Partição: CE1 (Válida - oferta aberta, aluno novo)
         Resultado Esperado: Matrícula criada
         """
-        # IMPLEMENTE
-        # Dica: student = StudentFactory(course=open_offer.course)
-        #       enrollment = open_offer.add_student(student, user)
+        # Arrange
+        student = StudentFactory(course=open_offer.course)
+
+        # Act
+        enrollment = open_offer.add_student(student, user)
+
+        # Assert
+        assert enrollment is not None
+        assert enrollment.student == student
+        assert enrollment.offer == open_offer
+        assert Enrollment.objects.filter(
+            offer=open_offer,
+            student=student
+        ).exists()
 
     def test_add_student_to_closed_offer_fails(self, closed_offer, user):
         """
@@ -132,7 +143,14 @@ class TestOfferAddStudent:
         Resultado Esperado: ValidationError
         """
         # IMPLEMENTE
-        # Dica: Use pytest.raises(ValidationError)
+        # Arrange
+        student = StudentFactory(course=closed_offer.course)
+
+        # Act + Assert
+        with pytest.raises(ValidationError) as exc_info:
+            closed_offer.add_student(student, user)
+
+        assert "fechada" in str(exc_info.value).lower()
 
     def test_add_duplicate_student_fails(self, open_offer, user):
         """
@@ -140,8 +158,16 @@ class TestOfferAddStudent:
         Partição: CE3 (Inválida - aluno já matriculado)
         Resultado Esperado: ValidationError
         """
-        # IMPLEMENTE
-        # Dica: Adicione o aluno uma vez, depois tente adicionar novamente
+       
+        # Arrange
+        student = StudentFactory(course=open_offer.course)
+        open_offer.add_student(student, user)  # primeira matrícula
+
+        # Act + Assert
+        with pytest.raises(ValidationError) as exc_info:
+            open_offer.add_student(student, user)
+
+        assert "já matriculado" in str(exc_info.value).lower()
 
     def test_add_student_creates_enrollment_with_correct_data(
         self,
@@ -154,9 +180,16 @@ class TestOfferAddStudent:
         Resultado Esperado: created_by, updated_by corretos
         """
         # IMPLEMENTE
-        # Verifique: enrollment.created_by == user
-        #            enrollment.updated_by == user
+         # Arrange
+        student = StudentFactory(course=open_offer.course)
 
+        # Act
+        enrollment = open_offer.add_student(student, user)
+
+        # Assert
+        assert enrollment.created_by == user
+        assert enrollment.updated_by == user
+        assert enrollment.offer == open_offer
 
 # ============================================================================
 # TESTES: Remover Aluno de Oferta
@@ -178,14 +211,33 @@ class TestOfferRemoveStudent:
         # 3. Remover estudante
         # 4. Verificar que enrollment não existe mais
 
+        # Arrange
+        student = StudentFactory(course=open_offer.course)
+        enrollment = open_offer.add_student(student, user)
+
+        enrollment_id = enrollment.id
+
+        # Act
+        open_offer.remove_student(student)
+
+        # Assert
+        assert not Enrollment.objects.filter(id=enrollment_id).exists()
+
     def test_remove_nonexistent_student_fails(self, open_offer):
         """
         Critério: Classes de Equivalência (CE)
         Partição: CE2 (Inválida - aluno não matriculado)
         Resultado Esperado: ValidationError
         """
-        # IMPLEMENTE
-        # Dica: Crie estudante mas NÃO adicione na oferta
+       
+        # Arrange
+        student = StudentFactory(course=open_offer.course)
+
+        # Act + Assert
+        with pytest.raises(ValidationError) as exc_info:
+            open_offer.remove_student(student)
+
+        assert "não matriculado" in str(exc_info.value).lower()
 
     def test_remove_student_deletes_associated_pei(self, open_offer, user):
         """
@@ -203,6 +255,30 @@ class TestOfferRemoveStudent:
         # 5. Verificar que matrícula NÃO existe mais
         # 6. Verificar que PEI NÃO existe mais
 
+        # Arrange
+        student = StudentFactory(course=open_offer.course)
+        enrollment = open_offer.add_student(student, user)
+
+        # Cria PEI associado
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            title="Plano Educacional Individualizado",
+            description="Teste",
+        )
+
+        enrollment_id = enrollment.id
+        pei_id = pei.id
+
+        # Verificar existência antes
+        assert Enrollment.objects.filter(id=enrollment_id).exists()
+        assert Pei.objects.filter(id=pei_id).exists()
+
+        # Act
+        open_offer.remove_student(student)
+
+        # Assert
+        assert not Enrollment.objects.filter(id=enrollment_id).exists()
+        assert not Pei.objects.filter(id=pei_id).exists()
 
 # ============================================================================
 # TESTES ADICIONAIS (Opcional)
