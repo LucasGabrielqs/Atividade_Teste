@@ -40,8 +40,8 @@ Aplicar técnicas de **Particionamento em Classes de Equivalência** e **Anális
 | TC01 | test_absences_valid_zero(self, user)      | CE2    | 0 | Faltas aceitas   | ✅ |
 | TC02 | test_absences_valid_one      | CE3    | 1 | Faltas aceitas   | ✅ |
 | TC03 |  test_absences_valid_positive_value    | CE2    | 10 | Faltas aceitas   | ✅ |
-| TC04 | test_absences_invalid_negative      | CE1    | -1 | ValidationError   | ❌ |
-| TC05 | test_absences_invalid_negative_value      | CE1    | -10 | ValidationError   | ❌ |
+| TC04 | test_absences_invalid_negative      | CE1    | -1 | ValidationError   | ✅ |
+| TC05 | test_absences_invalid_negative_value      | CE1    | -10 | ValidationError   | ✅ |
 
 ---
 
@@ -67,8 +67,8 @@ Aplicar técnicas de **Particionamento em Classes de Equivalência** e **Anális
 | ID   | Nome do Teste | Critério | Entrada | Saída Esperada | Status |
 |------|---------------|----------|---------|----------------|--------|
 | TC01 | test_add_student_to_open_offer_success    | CE1   | open_offer, user | Matrícula criada | ✅ |
-| TC02 | test_add_student_to_closed_offer_fails     | CE2   | closed_offer, user | ValidationError | ❌ |
-| TC03 |   test_add_duplicate_student_fails    | CE3    | open_offer, user | ValidationError   | ❌ |
+| TC02 | test_add_student_to_closed_offer_fails     | CE2   | closed_offer, user | ValidationError | ✅ |
+| TC03 |   test_add_duplicate_student_fails    | CE3    | open_offer, user | ValidationError   | ✅ |
 | TC04 | test_add_student_creates_enrollment_with_correct_data      | CE1    | open_offer, user| created_by, updated_by corretos | ✅ |
 
 ---
@@ -96,8 +96,39 @@ Aplicar técnicas de **Particionamento em Classes de Equivalência** e **Anális
 |------|---------------|----------|---------|----------------|--------|
 | TC01 | test_remove_student_success  | CE1   | open_offer, user | Matrícula deletada | ✅ |
 | TC02 | test_remove_nonexistent_student_fails  | CE2   | open_offer | ValidationError | ❌ |
-| TC03 | test_remove_student_deletes_associated_pei    | CE3    | open_offer, user | Remove enrollment E deleta PEI associado   | ✅ |
+| TC03 | test_remove_student_deletes_associated_pei    | CE3    | open_offer, user | Remove enrollment E deleta PEI associado   | ❌ |
 
+### Funcionalidade 4: Pei Status 
+
+**Descrição**: Atualização automática de status do PEI
+
+**Módulo**: `[nome do módulo]`
+
+**Método/Função Testada**: `remove_student`
+
+#### Classes de Equivalência Identificadas
+
+| ID  | Descrição              | Campos | Status Esperado | Válida? |
+|-----|------------------------|--------|-----------------|---------|
+| CE1 | Nenhum campo           | 0      | NOT_START       | Válida  |
+| CE2 | Início (1 campo)       | 1      | IN_PROGRESS     | Válida  |
+| CE3 | Meio (2-3 campos)      | 2-3    | IN_PROGRESS     | Válida  |
+| CE4 | Quase completo         | 4      | IN_PROGRESS     | Válida  |
+| CE5 | Todos os campos        | 5      | FEEDBACK        | Válida  |
+| CE6 | Status manual          | N/A    | COMPLETED       | Válida  |
+
+
+#### Casos de Teste Implementados
+
+| ID   | Nome do Teste | Critério | Entrada | Saída Esperada | Status |
+|------|---------------|----------|---------|----------------|--------|
+| TC01 | test_status_not_started_zero_fields  | CE1   | enrollment, teacher |status == NOT_START | ✅ |
+| TC02 | test_status_in_progress_one_field  | CE2   | enrollment, teacher | status == IN_PROGRESS | ❌ |
+| TC03 | test_status_in_progress_two_fields    | CE3    | enrollment, teacher | status == IN_PROGRESS | ❌ |
+| TC04 | test_status_in_progress_three_fields  | CE3   | enrollment, teacher | status == IN_PROGRESS | ❌ |
+| TC05 | test_status_in_progress_four_fields  | CE4   | enrollment, teacher | status == IN_PROGRESS | ❌ |
+| TC06 | test_status_feedback_all_fields    | CE5    | enrollment, teacher | status == IN_PROGRESS | ❌ |
+| TC07 | test_status_completed_does_not_change    | CE6    | enrollment, teacher | status permanece COMPLETED| ✅ |
 
 
 ## 💻 Implementação
@@ -125,11 +156,11 @@ tests_templates/
 
 ### Resumo Geral
 
-**Total de Testes**: X
+**Total de Testes**: 21
 
-**Passaram**: Y ✅
+**Passaram**: 12 ✅
 
-**Falharam**: Z ❌
+**Falharam**: 7 ❌
 
 **Cobertura de Código**: XX%
 
@@ -157,13 +188,13 @@ _Liste quaisquer bugs ou comportamentos inesperados que vocês encontraram duran
 
 ## ✅ Checklist de Entrega
 
-- [ ] Todos os arquivos de teste implementados
-- [ ] Relatório completo preenchido
+- [X] Todos os arquivos de teste implementados
+- [X] Relatório completo preenchido
 - [ ] Screenshots dos testes executando
 - [ ] Documentação de cada teste (docstrings)
-- [ ] Tabelas de CE e VL preenchidas
-- [ ] Análise crítica realizada
-- [ ] Código comentado quando necessário
+- [X] Tabelas de CE e VL preenchidas
+- [X] Análise crítica realizada
+- [X] Código comentado quando necessário
 
 ---
 
@@ -171,4 +202,4 @@ _Liste quaisquer bugs ou comportamentos inesperados que vocês encontraram duran
 
 _Integrante 1:_ Karen da Silva Dantas Nobre
 
-_Integrante 2:_ ___________________________
+_Integrante 2:_ Lucas Gabriel de Queiroz Souza

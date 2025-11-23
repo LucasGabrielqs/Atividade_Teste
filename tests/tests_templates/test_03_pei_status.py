@@ -35,6 +35,7 @@ import pytest
 
 from sistema_pei.academics.tests.factories import EnrollmentFactory
 from sistema_pei.people.tests.factories import TeacherFactory
+from sistema_pei.educational_plan.models import Pei
 
 pytestmark = pytest.mark.django_db
 
@@ -109,6 +110,17 @@ class TestPeiStatusUpdate:
         # IMPLEMENTE
         # Dica: Pei.objects.create() com todos os campos vazios ("")
         #       pei.refresh_from_db() para recarregar
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="",
+            adapted_content="",
+            adapted_methodology="",
+            adapted_resources="",
+            adapted_assessments="",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.NOT_START
 
     def test_status_in_progress_one_field(self, enrollment, teacher):
         """
@@ -120,6 +132,18 @@ class TestPeiStatusUpdate:
         # Dica: Preencha apenas 1 campo (ex: adapted_objective)
         #       Deixe os outros 4 vazios
 
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="preenchido",
+            adapted_content="",
+            adapted_methodology="",
+            adapted_resources="",
+            adapted_assessments="",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.IN_PROGRESS
+
     def test_status_in_progress_two_fields(self, enrollment, teacher):
         """
         Critério: Classes de Equivalência (CE)
@@ -128,6 +152,18 @@ class TestPeiStatusUpdate:
         """
         # IMPLEMENTE: PEI com 2 campos preenchidos
 
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="ok",
+            adapted_content="ok",
+            adapted_methodology="",
+            adapted_resources="",
+            adapted_assessments="",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.IN_PROGRESS
+
     def test_status_in_progress_three_fields(self, enrollment, teacher):
         """
         Critério: Classes de Equivalência (CE)
@@ -135,6 +171,17 @@ class TestPeiStatusUpdate:
         Resultado Esperado: status == IN_PROGRESS
         """
         # IMPLEMENTE: PEI com 3 campos preenchidos
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="ok",
+            adapted_content="ok",
+            adapted_methodology="ok",
+            adapted_resources="",
+            adapted_assessments="",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.IN_PROGRESS
 
     def test_status_in_progress_four_fields(self, enrollment, teacher):
         """
@@ -143,6 +190,17 @@ class TestPeiStatusUpdate:
         Resultado Esperado: status == IN_PROGRESS
         """
         # IMPLEMENTE: PEI com 4 campos preenchidos
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="ok",
+            adapted_content="ok",
+            adapted_methodology="ok",
+            adapted_resources="ok",
+            adapted_assessments="",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.IN_PROGRESS
 
     def test_status_feedback_all_five_fields(self, enrollment, teacher):
         """
@@ -152,6 +210,19 @@ class TestPeiStatusUpdate:
         """
         # IMPLEMENTE
         # Dica: Preencha todos os 5 campos obrigatórios
+
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="ok",
+            adapted_content="ok",
+            adapted_methodology="ok",
+            adapted_resources="ok",
+            adapted_assessments="ok",
+        )
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.FEEDBACK
+        
 
     def test_status_completed_does_not_change_on_update(
         self,
@@ -169,6 +240,28 @@ class TestPeiStatusUpdate:
         # 3. Editar um campo (limpar)
         # 4. Verificar que status ainda é COMPLETED
 
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            adapted_objective="ok",
+            adapted_content="ok",
+            adapted_methodology="ok",
+            adapted_resources="ok",
+            adapted_assessments="ok",
+        )
+
+        # Força o status manual COMPLETED
+        pei.status = Pei.StatusChoice.COMPLETED
+        pei.save()
+
+        # Agora modifica um campo
+        pei.adapted_objective = ""
+        pei.save()
+        pei.refresh_from_db()
+
+        # Deve continuar COMPLETED
+        assert pei.status == Pei.StatusChoice.COMPLETED
+
     def test_status_updates_automatically_on_save(self, enrollment, teacher):
         """
         Critério: Classes de Equivalência (CE)
@@ -179,6 +272,26 @@ class TestPeiStatusUpdate:
         # 1. Criar PEI vazio → verificar NOT_START
         # 2. Adicionar 1 campo e save() → verificar IN_PROGRESS
         # 3. Completar todos os campos e save() → verificar FEEDBACK
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+        )
+        assert pei.status == Pei.StatusChoice.NOT_START
+
+        # 2 — Preenche apenas 1 campo
+        pei.adapted_objective = "ok"
+        pei.save()
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.IN_PROGRESS
+
+        # 3 — Preenche todos os campos
+        pei.adapted_content = "ok"
+        pei.adapted_methodology = "ok"
+        pei.adapted_resources = "ok"
+        pei.adapted_assessments = "ok"
+        pei.save()
+        pei.refresh_from_db()
+        assert pei.status == Pei.StatusChoice.FEEDBACK
 
 
 # ============================================================================
@@ -202,6 +315,30 @@ class TestPeiMissingOpinions:
         # PEI sem pareceres deve retornar lista com:
         # ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre", "Parecer Final"]
         # (considere se é disciplina anual ou semestral)
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+        )
+
+        # Considera se disciplina é anual ou semestral:
+        subject_type = enrollment.offer.subject.subject_type
+
+        missing = pei.get_missing_opinions()
+
+        if subject_type == "YEAR":
+            assert missing == [
+                "1º Bimestre",
+                "2º Bimestre",
+                "3º Bimestre",
+                "4º Bimestre",
+                "Parecer Final",
+            ]
+        else:  # SEMESTER
+            assert missing == [
+                "1º Bimestre",
+                "2º Bimestre",
+                "Parecer Final",
+            ]
 
     def test_get_missing_opinions_some_filled(self, enrollment, teacher):
         """
@@ -210,19 +347,84 @@ class TestPeiMissingOpinions:
         """
         # IMPLEMENTE
 
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            academic_opinion_1="ok",
+        )
+
+        missing = pei.get_missing_opinions()
+
+        subject_type = enrollment.offer.subject.subject_type
+
+        if subject_type == "YEAR":
+            assert missing == [
+                "2º Bimestre",
+                "3º Bimestre",
+                "4º Bimestre",
+                "Parecer Final",
+            ]
+        else:
+            assert missing == [
+                "2º Bimestre",
+                "Parecer Final",
+            ]
+
     def test_get_missing_opinions_all_filled(self, enrollment, teacher):
         """
         Cenário: PEI com todos os pareceres preenchidos
         Resultado: Lista vazia
         """
         # IMPLEMENTE
+        subject_type = enrollment.offer.subject.subject_type
+
+        kwargs = dict(
+            academic_opinion_1="ok",
+            academic_opinion_2="ok",
+            academic_opinion_final="ok",
+        )
+
+        if subject_type == "YEAR":
+            kwargs.update(
+                academic_opinion_3="ok",
+                academic_opinion_4="ok",
+            )
+
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+            **kwargs,
+        )
+
+        assert pei.get_missing_opinions() == []
 
     def test_has_missing_opinions(self, enrollment, teacher):
         """
         Teste o método has_missing_opinions()
         """
         # IMPLEMENTE
+        pei = Pei.objects.create(
+            enrollment=enrollment,
+            responsible_teacher=teacher,
+        )
 
+        assert pei.has_missing_opinions() is True
+
+        # Preenche tudo conforme tipo
+        subject_type = enrollment.offer.subject.subject_type
+
+        pei.academic_opinion_1 = "ok"
+        pei.academic_opinion_2 = "ok"
+        pei.academic_opinion_final = "ok"
+
+        if subject_type == "YEAR":
+            pei.academic_opinion_3 = "ok"
+            pei.academic_opinion_4 = "ok"
+
+        pei.save()
+        pei.refresh_from_db()
+
+        assert pei.has_missing_opinions() is False
 
 # ============================================================================
 # ORIENTAÇÕES FINAIS

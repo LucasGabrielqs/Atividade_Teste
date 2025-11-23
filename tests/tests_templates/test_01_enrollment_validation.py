@@ -20,6 +20,12 @@ Orientações:
 """
 
 import pytest
+from decimal import Decimal
+from django.core.exceptions import ValidationError
+
+
+from sistema_pei.people.tests.factories import UserFactory
+from sistema_pei.academics.tests.factories import EnrollmentFactory,StudentFactory,OfferFactory
 
 pytestmark = pytest.mark.django_db
 
@@ -80,15 +86,15 @@ class TestEnrollmentAbsencesValidation:
         """
         # Arrange (Preparar)
         enrollment = EnrollmentFactory.build(
-            absences1=Decimal("0"),
-            created_by=user,
-            updated_by=user,
+        absences1=Decimal("0"),
+        offer=OfferFactory(),
+        student=StudentFactory(),
+        created_by=user,
+        updated_by=user,
         )
 
-        # Act (Agir)
-        enrollment.full_clean()  # Valida o modelo
+        enrollment.full_clean()
 
-        # Assert (Verificar)
         assert enrollment.absences1 == Decimal("0")
 
 
@@ -101,15 +107,15 @@ class TestEnrollmentAbsencesValidation:
         """
            # Arrange (Preparar)
         enrollment = EnrollmentFactory.build(
-            absences1=Decimal("1"),
-            created_by=user,
-            updated_by=user,
+        absences1=Decimal("1"),
+        offer=OfferFactory(),
+        student=StudentFactory(),
+        created_by=user,
+        updated_by=user,
         )
 
-        # Act (Agir)
-        enrollment.full_clean()  # Valida o modelo
+        enrollment.full_clean()
 
-        # Assert (Verificar)
         assert enrollment.absences1 == Decimal("1")
 
     def test_absences_valid_positive_value(self, user):
@@ -121,15 +127,15 @@ class TestEnrollmentAbsencesValidation:
         """
            # Arrange (Preparar)
         enrollment = EnrollmentFactory.build(
-            absences1=Decimal("10"),
-            created_by=user,
-            updated_by=user,
+        absences1=Decimal("10"),
+        offer=OfferFactory(),
+        student=StudentFactory(),
+        created_by=user,
+        updated_by=user,
         )
 
-        # Act (Agir)
-        enrollment.full_clean()  # Valida o modelo
+        enrollment.full_clean()
 
-        # Assert (Verificar)
         assert enrollment.absences1 == Decimal("10")
 
     def test_absences_invalid_negative(self, user):

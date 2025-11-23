@@ -22,11 +22,13 @@ Orientações:
 """
 
 import pytest
-
+from django.core.exceptions import ValidationError
 from sistema_pei.academics.models import Offer
 from sistema_pei.academics.tests.factories import CourseFactory
-from sistema_pei.academics.tests.factories import OfferFactory
+from sistema_pei.academics.tests.factories import OfferFactory,StudentFactory
 from sistema_pei.users.tests.factories import UserFactory
+from sistema_pei.academics.models import Enrollment
+from sistema_pei.educational_plan.models import Pei
 
 pytestmark = pytest.mark.django_db
 
